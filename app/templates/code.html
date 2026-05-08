@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VAPT ISO 27001 – Report Generator</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.10);
+      width: 100%;
+      max-width: 720px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: #1F4E79;
+      padding: 28px 36px 20px;
+    }
+    .card-header h1 {
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .card-header p {
+      color: #A9C4DC;
+      font-size: 0.82rem;
+      margin-top: 4px;
+    }
+
+    .card-body {
+      padding: 32px 36px 28px;
+    }
+
+    .section-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #1F4E79;
+      margin-bottom: 14px;
+      margin-top: 28px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #D6E4F0;
+    }
+    .section-label:first-child { margin-top: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #374151;
+    }
+    label span { color: #e53e3e; margin-left: 2px; }
+
+    input, select, textarea {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: #1a1a1a;
+      background: #FAFBFC;
+      transition: border-color 0.15s;
+      outline: none;
+      width: 100%;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #1F4E79;
+      background: #fff;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .submit-row {
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    button[type="submit"] {
+      background: #1F4E79;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 11px 30px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+      letter-spacing: 0.01em;
+    }
+    button[type="submit"]:hover { background: #163d5f; }
+    .submit-note {
+      font-size: 0.78rem;
+      color: #6B7280;
+    }
+
+    @media (max-width: 520px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card-body, .card-header { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="card-header">
+    <h1>VAPT ISO 27001 — Report Generator</h1>
+    <p>Fill in the finding details below and download a compliance-ready Word document.</p>
+  </div>
+
+  <div class="card-body">
+    <form method="POST" action="/generate">
+
+      <div class="section-label">Engagement Details</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="org">Organization <span>*</span></label>
+          <input type="text" id="org" name="org" placeholder="Acme Corp" required />
+        </div>
+        <div class="field">
+          <label for="assessor">Lead Assessor <span>*</span></label>
+          <input type="text" id="assessor" name="assessor" placeholder="Jane Smith" required />
+        </div>
+        <div class="field">
+          <label for="date">Assessment Date <span>*</span></label>
+          <input type="date" id="date" name="date" required />
+        </div>
+        <div class="field">
+          <label for="scope">Scope / Target</label>
+          <input type="text" id="scope" name="scope" placeholder="e.g. Web App, Internal Network" />
+        </div>
+      </div>
+
+      <div class="section-label">Finding Identification</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="finding_id">Finding ID <span>*</span></label>
+          <input type="text" id="finding_id" name="finding_id" placeholder="VAPT-2026-0001" required />
+        </div>
+        <div class="field">
+          <label for="system">System / Asset <span>*</span></label>
+          <input type="text" id="system" name="system" placeholder="e.g. Customer Portal" required />
+        </div>
+        <div class="field">
+          <label for="severity">Severity <span>*</span></label>
+          <select id="severity" name="severity" required>
+            <option value="">Select severity…</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+            <option value="Informational">Informational</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cvss">CVSS Score</label>
+          <input type="text" id="cvss" name="cvss" placeholder="e.g. 7.5 (High)" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="iso_control">ISO 27001 Control</label>
+          <select id="iso_control" name="iso_control">
+            <option value="">Select control…</option>
+            <option value="A.12.6.1 – Technical Vulnerability Management">A.12.6.1 – Technical Vulnerability Management</option>
+            <option value="A.14.2.1 – Security Requirements">A.14.2.1 – Security Requirements</option>
+            <option value="A.14.2.5 – Access Control in Development">A.14.2.5 – Access Control in Development</option>
+            <option value="A.12.3.1 – Event Logging">A.12.3.1 – Event Logging</option>
+            <option value="A.12.2.1 – User Access Management">A.12.2.1 – User Access Management</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Vulnerability Description</div>
+      <div class="grid-1">
+        <div class="field">
+          <label for="description">Description &amp; Business Impact</label>
+          <textarea id="description" name="description" rows="4"
+            placeholder="Describe the vulnerability and its potential business impact…"></textarea>
+        </div>
+      </div>
+
+      <div class="section-label">Remediation</div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="remediation_owner">Remediation Owner</label>
+          <input type="text" id="remediation_owner" name="remediation_owner" placeholder="e.g. Cloud Infra Team" />
+        </div>
+        <div class="field">
+          <label for="target_date">Target Completion Date</label>
+          <input type="date" id="target_date" name="target_date" />
+        </div>
+        <div class="field" style="grid-column: span 2;">
+          <label for="status">Remediation Status</label>
+          <select id="status" name="status">
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Remediated">Remediated</option>
+            <option value="Risk Accepted">Risk Accepted</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section-label">Compliance Evidence</div>
+      <div class="grid-1">
+        <div class="field">
+          <label for="evidence">Evidence Notes</label>
+          <textarea id="evidence" name="evidence" rows="3"
+            placeholder="e.g. VAPT report excerpt, PR #4521, SSL Labs report dated 2026-03-01…"></textarea>
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit">
+          ⬇ Generate Report (.docx)
+        </button>
+        <span class="submit-note">Downloads a formatted ISO 27001 compliance document.</span>
+      </div>
+
+    </form>
+  </div>
+</div>
+</body>
+</html>
